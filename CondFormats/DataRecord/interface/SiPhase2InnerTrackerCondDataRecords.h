@@ -8,7 +8,7 @@
 #include "FWCore/Utilities/interface/mplVector.h"
 
 /*Record associated to SiPixelQuality (IT) Object:*/
-class SiPhase2InnerTrackerBadSensorRcd
-    : public edm::eventsetup::DependentRecordImplementation<SiPhase2InnerTrackerBadSensorRcd,
+class SiPhase2InnerTrackerBadPixelRcd
+    : public edm::eventsetup::DependentRecordImplementation<SiPhase2InnerTrackerBadPixelRcd,
                                                             edm::mpl::Vector<TrackerDigiGeometryRecord> > {};
 #endif

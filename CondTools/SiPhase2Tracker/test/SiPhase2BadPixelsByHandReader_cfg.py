@@ -2,7 +2,7 @@ import FWCore.ParameterSet.Config as cms
 from FWCore.ParameterSet.VarParsing import VarParsing
 
 options = VarParsing('analysis')
-options.register('outputName', 'BadSensorsByHand_T35_v0.db',
+options.register('outputName', 'BadPixelsByHand_T35_v0.db',
                  VarParsing.multiplicity.singleton, VarParsing.varType.string, 'sqlite file to read')
 options.parseArguments()
 
@@ -16,14 +16,14 @@ process.GlobalTag = GlobalTag(process.GlobalTag, 'auto:phase2_realistic_T35', ''
 
 process.load('FWCore.MessageService.MessageLogger_cfi')
 process.MessageLogger.cerr.enable = False
-process.MessageLogger.SiPhase2BadSensorsByHandReader = dict()
+process.MessageLogger.SiPhase2BadPixelsByHandReader = dict()
 process.MessageLogger.cout = cms.untracked.PSet(
     enable = cms.untracked.bool(True),
     enableStatistics = cms.untracked.bool(True),
     threshold = cms.untracked.string("INFO"),
     default = cms.untracked.PSet(limit = cms.untracked.int32(0)),
     FwkReport = cms.untracked.PSet(limit = cms.untracked.int32(-1), reportEvery = cms.untracked.int32(1000)),
-    SiPhase2BadSensorsByHandReader = cms.untracked.PSet(limit = cms.untracked.int32(-1)),
+    SiPhase2BadPixelsByHandReader = cms.untracked.PSet(limit = cms.untracked.int32(-1)),
 )
 
 process.source = cms.Source("EmptyIOVSource",
@@ -39,20 +39,20 @@ process.CondDB.connect = 'sqlite_file:' + options.outputName
 process.PoolDBESSource = cms.ESSource("PoolDBESSource",
     process.CondDB,
     toGet = cms.VPSet(
-        cms.PSet(record = cms.string('SiPhase2OuterTrackerBadSensorRcd'), tag = cms.string('Phase2OTBadSensorsByHand_T35_v0')),
-        cms.PSet(record = cms.string('SiPhase2InnerTrackerBadSensorRcd'), tag = cms.string('Phase2ITBadSensorsByHand_T35_v0')),
+        cms.PSet(record = cms.string('SiPhase2OuterTrackerBadPixelRcd'), tag = cms.string('Phase2OTBadPixelsByHand_T35_v0')),
+        cms.PSet(record = cms.string('SiPhase2InnerTrackerBadPixelRcd'), tag = cms.string('Phase2ITBadPixelsByHand_T35_v0')),
     )
 )
 
 process.get = cms.EDAnalyzer("EventSetupRecordDataGetter",
     toGet = cms.VPSet(
-        cms.PSet(record = cms.string('SiPhase2OuterTrackerBadSensorRcd'), data = cms.vstring('SiPixelQuality')),
-        cms.PSet(record = cms.string('SiPhase2InnerTrackerBadSensorRcd'), data = cms.vstring('SiPixelQuality')),
+        cms.PSet(record = cms.string('SiPhase2OuterTrackerBadPixelRcd'), data = cms.vstring('SiPixelQuality')),
+        cms.PSet(record = cms.string('SiPhase2InnerTrackerBadPixelRcd'), data = cms.vstring('SiPixelQuality')),
     ),
     verbose = cms.untracked.bool(True)
 )
 
-process.otReader = cms.EDAnalyzer("SiPhase2OTBadSensorsReader", printDebug = cms.untracked.bool(True))
-process.itReader = cms.EDAnalyzer("SiPhase2ITBadSensorsReader", printDebug = cms.untracked.bool(True))
+process.otReader = cms.EDAnalyzer("SiPhase2OTBadPixelsReader", printDebug = cms.untracked.bool(True))
+process.itReader = cms.EDAnalyzer("SiPhase2ITBadPixelsReader", printDebug = cms.untracked.bool(True))
 
 process.p = cms.Path(process.get + process.otReader + process.itReader)

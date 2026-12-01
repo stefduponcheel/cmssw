@@ -20,8 +20,8 @@ class SiPhase2OuterTrackerLorentzAngleSimRcd
 class SiPhase2OuterTrackerBadStripRcd : public edm::eventsetup::DependentRecordImplementation<
                                             SiPhase2OuterTrackerBadStripRcd,
                                             edm::mpl::Vector<TrackerTopologyRcd, TrackerDigiGeometryRecord> > {};
-/*Record associated to SiPixelQuality (OT) Object:*/
-class SiPhase2OuterTrackerBadSensorRcd
-    : public edm::eventsetup::DependentRecordImplementation<SiPhase2OuterTrackerBadSensorRcd,
+/*Record associated to SiPixelQuality (OT pixel-type sensors, i.e. PS-p) Object:*/
+class SiPhase2OuterTrackerBadPixelRcd
+    : public edm::eventsetup::DependentRecordImplementation<SiPhase2OuterTrackerBadPixelRcd,
                                                             edm::mpl::Vector<TrackerDigiGeometryRecord> > {};
 #endif

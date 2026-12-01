@@ -28,7 +28,12 @@ cmsRun ${TEST_DIR}/DTCCablingMapProducer_write.py || die "Failure running DTCCab
 cmsRun ${TEST_DIR}/DTCCablingMapProducer_retrieve.py || die "Failure running DTCCablingMapProducer_retrieve.py " $?
 cmsRun ${TEST_DIR}/DTCCablingMapProducer_dump.py || die "Failure running DTCCablingMapProducer_dump.py" $?
 
-printf "testing writing Phase2 Bad Sensors by hand (one sensor DetId list per subsystem) \n\n"
+printf "testing writing Phase2 Bad Pixels by hand (pixel-type DetIds: IT, and OT PS-p) \n\n"
 ## need to be in order (don't read before writing)
-cmsRun ${TEST_DIR}/SiPhase2BadSensorsByHandBuilder_cfg.py outputName=BadSensors.db || die "Failure running SiPhase2BadSensorsByHandBuilder_cfg.py" $?
-cmsRun ${TEST_DIR}/SiPhase2BadSensorsByHandReader_cfg.py outputName=BadSensors.db || die "Failure running SiPhase2BadSensorsByHandReader_cfg.py" $?
+cmsRun ${TEST_DIR}/SiPhase2BadPixelsByHandBuilder_cfg.py outputName=BadPixels.db || die "Failure running SiPhase2BadPixelsByHandBuilder_cfg.py" $?
+cmsRun ${TEST_DIR}/SiPhase2BadPixelsByHandReader_cfg.py outputName=BadPixels.db || die "Failure running SiPhase2BadPixelsByHandReader_cfg.py" $?
+
+printf "testing writing Phase2 Bad Strips by hand (strip-type DetIds: OT SS and PS-s) \n\n"
+## need to be in order (don't read before writing)
+cmsRun ${TEST_DIR}/SiPhase2BadStripsByHandBuilder_cfg.py outputName=BadStrips.db || die "Failure running SiPhase2BadStripsByHandBuilder_cfg.py" $?
+cmsRun ${TEST_DIR}/SiPhase2BadStripsByHandReader_cfg.py outputName=BadStrips.db || die "Failure running SiPhase2BadStripsByHandReader_cfg.py" $?
