@@ -55,8 +55,11 @@ PixelDigitizerAlgorithm::PixelDigitizerAlgorithm(const edm::ParameterSet& conf, 
       timewalk_model_(
           conf.getParameter<ParameterSet>("PixelDigitizerAlgorithm").getParameter<edm::ParameterSet>("TimewalkModel")),
       geomToken_(iC.esConsumes()) {
-  if (use_deadmodule_DB_)
-    siPixelBadModuleToken_ = iC.esConsumes();
+  if (use_deadmodule_DB_) {
+    std::string badModuleLabel_ = conf.getParameter<ParameterSet>("PixelDigitizerAlgorithm")
+                                       .getUntrackedParameter<std::string>("BadModuleLabel", "");
+    siPixelBadModuleToken_ = iC.esConsumes(edm::ESInputTag{"", badModuleLabel_});
+  }
   if (use_LorentzAngle_DB_)
     siPixelLorentzAngleToken_ = iC.esConsumes();
   pixelFlag_ = true;

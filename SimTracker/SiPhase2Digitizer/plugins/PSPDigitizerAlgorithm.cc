@@ -32,8 +32,11 @@ PSPDigitizerAlgorithm::PSPDigitizerAlgorithm(const edm::ParameterSet& conf, edm:
           conf.getParameter<ParameterSet>("PSPDigitizerAlgorithm").getParameter<int>("BiasRailInefficiencyFlag")) {
   if (use_LorentzAngle_DB_)
     siPhase2OTLorentzAngleToken_ = iC.esConsumes();
-  if (use_deadmodule_DB_)
-    siPixelBadModuleToken_ = iC.esConsumes();
+  if (use_deadmodule_DB_) {
+    std::string badModuleLabel_ = conf.getParameter<ParameterSet>("PSPDigitizerAlgorithm")
+                                       .getUntrackedParameter<std::string>("BadModuleLabel", "");
+    siPixelBadModuleToken_ = iC.esConsumes(edm::ESInputTag{"", badModuleLabel_});
+  }
   pixelFlag_ = false;
   LogDebug("PSPDigitizerAlgorithm") << "Algorithm constructed "
                                     << "Configuration parameters:"
