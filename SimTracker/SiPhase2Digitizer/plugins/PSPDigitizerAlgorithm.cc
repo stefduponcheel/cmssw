@@ -17,6 +17,9 @@ void PSPDigitizerAlgorithm::init(const edm::EventSetup& es) {
     siPhase2OTLorentzAngle_ = &es.getData(siPhase2OTLorentzAngleToken_);
   }
 
+  if (use_deadmodule_DB_)
+    siPixelBadModule_ = &es.getData(siPixelBadModuleToken_);
+
   geom_ = &es.getData(geomToken_);
 }
 
@@ -29,6 +32,8 @@ PSPDigitizerAlgorithm::PSPDigitizerAlgorithm(const edm::ParameterSet& conf, edm:
           conf.getParameter<ParameterSet>("PSPDigitizerAlgorithm").getParameter<int>("BiasRailInefficiencyFlag")) {
   if (use_LorentzAngle_DB_)
     siPhase2OTLorentzAngleToken_ = iC.esConsumes();
+  if (use_deadmodule_DB_)
+    siPixelBadModuleToken_ = iC.esConsumes();
   pixelFlag_ = false;
   LogDebug("PSPDigitizerAlgorithm") << "Algorithm constructed "
                                     << "Configuration parameters:"
@@ -78,10 +83,4 @@ bool PSPDigitizerAlgorithm::isInBiasRailRegion(const PSimHit& hit) const {
            (std::fmod(yin, block_unit) > implant || std::fmod(yout, block_unit) > implant))
     result = true;
   return result;
-}
-//
-// -- Read Bad Channels from the Condidion DB and kill channels/module accordingly
-//
-void PSPDigitizerAlgorithm::module_killing_DB(const Phase2TrackerGeomDetUnit* ph2det) {
-  // this method is dummy at the moment. Will be implemented once we have the corresponding object condition DB
 }

@@ -231,10 +231,3 @@ bool PixelDigitizerAlgorithm::isAboveThreshold(const digitizerUtility::SimHitInf
   } else
     return true;
 }
-//
-// -- Read Bad Channels from the Condidion DB and kill channels/module accordingly
-//
-void PixelDigitizerAlgorithm::module_killing_DB(const Phase2TrackerGeomDetUnit* pixdet) {
-  throw cms::Exception("PixelDigitizerAlgorithm") << "Trying to kill modules from the pixel digitizer."
-                                                  << " This method is not yet implemented!";
-}

@@ -88,7 +88,7 @@ protected:
   // Accessing Outer Tracker Lorentz angle from DB:
   const SiPhase2OuterTrackerLorentzAngle* siPhase2OTLorentzAngle_;
 
-  // Accessing Dead pixel modules from DB:
+  // Accessing Dead pixel modules from DB (shared by all pixel-type classes: Pixel, Pixel3D, PSP):
   const SiPixelQuality* siPixelBadModule_;
 
   // Accessing Map and Geom:
@@ -219,8 +219,8 @@ protected:
 
   // remove dead modules using the list in the configuration file PixelDigi_cfi.py
   virtual void module_killing_conf(uint32_t detID);
-  // remove dead modules uisng the list in the DB
-  virtual void module_killing_DB(const Phase2TrackerGeomDetUnit* ph2det) = 0;
+  // remove dead modules using the list in the DB.
+  virtual void module_killing_DB(const Phase2TrackerGeomDetUnit* ph2det);
 
   const SubdetEfficiencies subdetEfficiencies_;
   float calcQ(float x);
