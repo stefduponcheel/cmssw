@@ -12,8 +12,10 @@
  builder (SiPhase2BadPixelsByHandBuilder) writing SiPixelQuality.
 
  Implementation: Each listed DetId must exist in the geometry and be a strip-type Outer Tracker sensor (Ph2SS or
- Ph2PSS). The whole sensor is marked bad by encoding a single bad-channel range covering its full
- nrows*ncolumns channel count, read from its topology.
+ Ph2PSS). The whole sensor is marked bad by encoding a single bad-channel range covering every channel
+ Phase2TrackerDigi::pixelToChannel() can produce for that sensor's (nrows, ncolumns) - not simply
+ nrows*ncolumns, since column is packed at a fixed bit-10 stride and leaves gaps for sensors with
+ ncolumns > 1.
 */
 //
 // Original Author:  Stef Duponcheel
@@ -31,6 +33,7 @@
 #include "CondFormats/SiStripObjects/interface/SiStripBadStrip.h"
 
 #include "DataFormats/DetId/interface/DetId.h"
+#include "DataFormats/Phase2TrackerDigi/interface/Phase2TrackerDigi.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
@@ -136,14 +139,19 @@ std::unique_ptr<SiStripBadStrip> SiPhase2BadStripsByHandBuilder::getNewObject() 
     const int nrows = topol.nrows();
     const int ncols = topol.ncolumns();
 
-    unsigned int wholeSensorBad = obj->encodePhase2(0, nrows * ncols);
+    // Phase2TrackerDigi::pixelToChannel() packs column into bits starting at bit 10 (i.e. a fixed
+    // stride of 1024), not at nrows. So for any sensor with ncolumns > 1, nrows*ncolumns
+    // undercounts the real channel span - there's an unused gap between each column's rows and
+    // the next column's base. Use the real encoding to find the true top channel instead.
+    const unsigned int totalChannels = io_v1::Phase2TrackerDigi::pixelToChannel(nrows - 1, ncols - 1) + 1;
+    unsigned int wholeSensorBad = obj->encodePhase2(0, totalChannels);
     std::vector<unsigned int> range{wholeSensorBad};
     if (!obj->put(detId, SiStripBadStrip::Range(range.begin(), range.end()))) {
       edm::LogError("SiPhase2BadStripsByHandBuilder") << "DetId " << detId << " already exists";
     }
     if (printdebug_) {
       edm::LogInfo("SiPhase2BadStripsByHandBuilder")
-          << "Added disabled DetId " << detId << " (" << nrows * ncols << " channels)";
+          << "Added disabled DetId " << detId << " (" << totalChannels << " channels)";
     }
   }
 

@@ -9,5 +9,6 @@
 <use name="CondFormats/SiPhase2TrackerObjects"/>
 <use name="CondFormats/SiPixelObjects"/>
 <use name="CondFormats/SiStripObjects"/>
+<use name="DataFormats/Phase2TrackerDigi"/>
 <use name="Geometry/TrackerGeometryBuilder"/>
 <flags EDM_PLUGIN="1"/>

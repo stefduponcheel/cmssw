@@ -6,11 +6,12 @@
 /**\class SiPhase2BadStripsByHandReader SiPhase2BadStripsByHandReader.cc CondTools/SiPhase2Tracker/plugins/SiPhase2BadStripsByHandReader.cc
 
  Description: Reads back a SiStripBadStrip payload from the EventSetup, via a configurable label on
- SiPhase2OuterTrackerBadStripRcd, and reports for each DetId whether it is fully disabled (every channel bad,
- as written by SiPhase2BadStripsByHandBuilder) or only partially bad.
+ SiPhase2OuterTrackerBadStripRcd, and reports for each DetId how many of its channels are bad out of its
+ total (as written by SiPhase2BadStripsByHandBuilder, this is always the full count).
 
  Implementation: Verification tool for the builder output. Compares the number of bad channels decoded from
- the payload against the sensor's total channel count (nrows*ncolumns) from its topology.
+ the payload against the sensor's total channel count, computed the same way as the builder
+ (Phase2TrackerDigi::pixelToChannel(nrows-1, ncols-1) + 1, not simply nrows*ncolumns).
 */
 //
 // Original Author:  Stef Duponcheel
@@ -24,6 +25,7 @@
 #include "CondFormats/SiStripObjects/interface/SiStripBadStrip.h"
 
 #include "DataFormats/DetId/interface/DetId.h"
+#include "DataFormats/Phase2TrackerDigi/interface/Phase2TrackerDigi.h"
 
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventSetup.h"
@@ -83,16 +85,12 @@ void SiPhase2BadStripsByHandReader::analyze(edm::StreamID, edm::Event const&, ed
       const GeomDet* det = tkGeom.idToDet(DetId(id));
       const auto* ph2det = dynamic_cast<const Phase2TrackerGeomDetUnit*>(det);
       const PixelTopology& topol = ph2det->specificTopology();
-      int totalChannels = topol.nrows() * topol.ncolumns();
+      // Must match the Builder's encoding (see SiPhase2BadStripsByHandBuilder.cc): column is
+      // packed at a fixed bit-10 stride, so nrows*ncolumns undercounts the true channel span.
+      int totalChannels = io_v1::Phase2TrackerDigi::pixelToChannel(topol.nrows() - 1, topol.ncolumns() - 1) + 1;
 
-      if (nBadChannels >= totalChannels) {
-        edm::LogInfo("SiPhase2BadStripsByHandReader") << "Disabled sensor " << id << " (all " << totalChannels
-                                                       << " channels bad)";
-      } else {
-        edm::LogInfo("SiPhase2BadStripsByHandReader")
-            << "Partially disabled sensor " << id << " (" << nBadChannels << "/" << totalChannels
-            << " channels bad)";
-      }
+      edm::LogInfo("SiPhase2BadStripsByHandReader")
+          << "Disabled sensor " << id << " (" << nBadChannels << "/" << totalChannels << " channels bad)";
     }
   }
 }
