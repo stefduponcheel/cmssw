@@ -93,7 +93,7 @@ bool PSPDigitizerAlgorithm::isInBiasRailRegion(const PSimHit& hit) const {
 //
 void PSPDigitizerAlgorithm::module_killing_DB(const Phase2TrackerGeomDetUnit* ph2det) {
   auto detId = ph2det->geographicalId().rawId();
-  if (!siPixelBadModule_->IsModuleUsable(detId)) {
+  if (siPixelBadModule_->IsModuleBad(detId)) {
     auto& theSignal = _signal[detId];
     for (auto& [chan, sig_data] : theSignal) {
       sig_data.set(0.);

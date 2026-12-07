@@ -239,7 +239,7 @@ bool PixelDigitizerAlgorithm::isAboveThreshold(const digitizerUtility::SimHitInf
 //
 void PixelDigitizerAlgorithm::module_killing_DB(const Phase2TrackerGeomDetUnit* pixdet) {
   auto detId = pixdet->geographicalId().rawId();
-  if (!siPixelBadModule_->IsModuleUsable(detId)) {
+  if (siPixelBadModule_->IsModuleBad(detId)) {
     auto& theSignal = _signal[detId];
     for (auto& [chan, sig_data] : theSignal) {
       sig_data.set(0.);
