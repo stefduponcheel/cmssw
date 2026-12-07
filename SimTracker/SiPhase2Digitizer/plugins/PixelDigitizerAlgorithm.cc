@@ -234,3 +234,15 @@ bool PixelDigitizerAlgorithm::isAboveThreshold(const digitizerUtility::SimHitInf
   } else
     return true;
 }
+//
+// -- Read Bad Modules from the Condition DB and kill their signal accordingly
+//
+void PixelDigitizerAlgorithm::module_killing_DB(const Phase2TrackerGeomDetUnit* pixdet) {
+  auto detId = pixdet->geographicalId().rawId();
+  if (!siPixelBadModule_->IsModuleUsable(detId)) {
+    auto& theSignal = _signal[detId];
+    for (auto& [chan, sig_data] : theSignal) {
+      sig_data.set(0.);
+    }
+  }
+}

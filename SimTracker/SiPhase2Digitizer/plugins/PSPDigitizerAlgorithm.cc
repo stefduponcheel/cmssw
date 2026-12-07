@@ -9,6 +9,7 @@
 
 // Geometry
 #include "Geometry/CommonTopologies/interface/PixelGeomDetUnit.h"
+#include "CondFormats/SiPixelObjects/interface/SiPixelQuality.h"
 
 using namespace edm;
 
@@ -86,4 +87,16 @@ bool PSPDigitizerAlgorithm::isInBiasRailRegion(const PSimHit& hit) const {
            (std::fmod(yin, block_unit) > implant || std::fmod(yout, block_unit) > implant))
     result = true;
   return result;
+}
+//
+// -- Read Bad Modules from the Condition DB and kill their signal accordingly
+//
+void PSPDigitizerAlgorithm::module_killing_DB(const Phase2TrackerGeomDetUnit* ph2det) {
+  auto detId = ph2det->geographicalId().rawId();
+  if (!siPixelBadModule_->IsModuleUsable(detId)) {
+    auto& theSignal = _signal[detId];
+    for (auto& [chan, sig_data] : theSignal) {
+      sig_data.set(0.);
+    }
+  }
 }

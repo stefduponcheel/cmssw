@@ -8,7 +8,6 @@
 #include "CondFormats/SiPixelObjects/interface/GlobalPixel.h"
 #include "CondFormats/SiPixelObjects/interface/LocalPixel.h"
 #include "CondFormats/SiPixelObjects/interface/SiPixelLorentzAngle.h"
-#include "CondFormats/SiPixelObjects/interface/SiPixelQuality.h"
 #include "DataFormats/DetId/interface/DetId.h"
 #include "DataFormats/GeometryVector/interface/LocalPoint.h"
 #include "DataFormats/SiPixelDetId/interface/PixelSubdetector.h"
@@ -860,17 +859,6 @@ void Phase2TrackerDigitizerAlgorithm::module_killing_conf(uint32_t detID) {
     if (Module == "whole" || (Module == "tbmA" && ip.first >= 80 && ip.first <= 159) ||
         (Module == "tbmB" && ip.first <= 79))
       sig_data.set(0.);
-  }
-}
-
-// Shared implementation for pixel-type classes (Pixel, Pixel3D, PSP). 
-void Phase2TrackerDigitizerAlgorithm::module_killing_DB(const Phase2TrackerGeomDetUnit* ph2det) {
-  auto detId = ph2det->geographicalId().rawId();
-  if (!siPixelBadModule_->IsModuleUsable(detId)) {
-    auto& theSignal = _signal[detId];
-    for (auto& [chan, sig_data] : theSignal) {
-      sig_data.set(0.);
-    }
   }
 }
 
